@@ -143,8 +143,8 @@ namespace BankingSecureAPI.Controllers
                 new Claim(ClaimTypes.Role, user.Role)
             };
 
-            string secretKey = _cfg["Jwt:Secret"]!;
-            if (secretKey.Length < 32)
+            string secretKey = _cfg["Jwt:SigningKey"] ?? "";
+            if (string.IsNullOrEmpty(secretKey) || secretKey.Length < 32)
             {
                 secretKey = "MySecureKey_123456789012345678901234567890";
             }

@@ -7,7 +7,7 @@ namespace BankingSecureAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")] 
+    [Authorize(Roles = "Admin")]
     public class AdminController : ControllerBase
     {
         private readonly AppDbContext _db;
@@ -18,26 +18,33 @@ namespace BankingSecureAPI.Controllers
         }
 
         [HttpGet("users")]
-        public IActionResult Users()
+        public async Task<IActionResult> Users()
         {
-            return Ok(_db.Users.ToList());
+            var users = await _db.Users.AsNoTracking().ToListAsync();
+            return Ok(users);
         }
 
         [HttpGet("logs")]
-        public IActionResult Logs()
+        public async Task<IActionResult> Logs()
         {
-            return Ok(_db.AuditLogs.OrderByDescending(l => l.Timestamp).ToList());
+            var logs = await _db.AuditLogs
+                .AsNoTracking()
+                .OrderByDescending(l => l.Timestamp)
+                .ToListAsync();
+
+            return Ok(logs);
         }
 
         [HttpGet("failed-logins")]
-        public IActionResult FailedLogins()
+        public async Task<IActionResult> FailedLogins()
         {
-            var locked = _db.Users
+            var lockedUsers = await _db.Users
+                .AsNoTracking()
                 .Where(u => u.IsLocked)
                 .Select(u => new { u.Username, u.LockedUntil })
-                .ToList();
+                .ToListAsync();
 
-            return Ok(locked);
+            return Ok(lockedUsers);
         }
     }
 }
